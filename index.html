@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mobile Responsive Cursor Glow Effect</title>
+    <style>
+        /* ========================================
+           CSS CUSTOM PROPERTIES FOR COLOR ANIMATION
+           ======================================== */
+        @property --hue {
+            syntax: "<number>";
+            initial-value: 0;
+            inherits: false;
+        }
+
+        /* ========================================
+           GLOBAL RESET & BASE STYLES
+           ======================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #000000;
+            font-family: 'Arial', sans-serif;
+            padding: 40px 20px;
+            overflow-x: hidden;
+        }
+
+        /* ========================================
+           CONTAINER FOR ALL CARDS
+           ======================================== */
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 350px));
+            gap: 30px;
+            justify-content: center;
+            max-width: 1400px;
+            width: 100%;
+        }
+
+        /* ========================================
+           CARD WRAPPER WITH GLOW EFFECT
+           ======================================== */
+        .card {
+            position: relative;
+            width: 100%;
+            height: 450px;
+            background: #0a0a0a;
+            border-radius: 20px;
+            padding: 2px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            touch-action: none;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        /* Mobile: Remove hover lift effect */
+        @media (hover: none) {
+            .card:hover {
+                transform: none;
+            }
+        }
+
+        /* ========================================
+           GLOWING BORDER EFFECT WITH COLOR ANIMATION
+           This creates the gradient border that follows cursor
+           ======================================== */
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: 20px;
+            padding: 2px;
+            background: radial-gradient(
+                800px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+                hsl(var(--hue, 280), 100%, 60%) 0%,
+                hsl(calc(var(--hue, 280) + 60), 100%, 55%) 15%,
+                hsl(calc(var(--hue, 280) + 120), 100%, 50%) 25%,
+                transparent 40%
+            );
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, 
+                          linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            animation: rotateHue 6s linear infinite;
+        }
+
+        .card.active::before,
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        /* ========================================
+           OUTER GLOW EFFECT WITH COLOR ANIMATION
+           Creates the blurred glow outside the card
+           ======================================== */
+        .card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(
+                600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+                hsla(var(--hue, 280), 100%, 60%, 0.4) 0%,
+                hsla(calc(var(--hue, 280) + 60), 100%, 55%, 0.3) 15%,
+                hsla(calc(var(--hue, 280) + 120), 100%, 50%, 0.2) 25%,
+                transparent 40%
+            );
+            filter: blur(40px);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: -1;
+            pointer-events: none;
+            animation: rotateHue 6s linear infinite;
+        }
+
+        .card.active::after,
+        .card:hover::after {
+            opacity: 1;
+        }
+
+        /* ========================================
+           COLOR HUE ROTATION ANIMATION
+           Cycles through rainbow colors continuously
+           ======================================== */
+        @keyframes rotateHue {
+            0% {
+                --hue: 0;
+            }
+            25% {
+                --hue: 90;
+            }
+            50% {
+                --hue: 180;
+            }
+            75% {
+                --hue: 270;
+            }
+            100% {
+                --hue: 360;
+            }
+        }
+
+        /* ========================================
+           CARD INNER CONTENT
+           ======================================== */
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: #0a0a0a;
+            border-radius: 18px;
+            padding: 40px 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            z-index: 1;
+        }
+
+        /* ========================================
+           CARD NUMBER
+           ======================================== */
+        .card-number {
+            font-size: 120px;
+            font-weight: 900;
+            color: #1a1a1a;
+            line-height: 1;
+            margin-bottom: 30px;
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.05);
+            user-select: none;
+        }
+
+        /* ========================================
+           CARD TEXT CONTENT
+           ======================================== */
+        .card-text {
+            font-size: 24px;
+            font-weight: 600;
+            color: #888888;
+            line-height: 1.4;
+            letter-spacing: 0.5px;
+            user-select: none;
+        }
+
+        /* ========================================
+           MOBILE INSTRUCTION TEXT
+           Shows only on touch devices
+           ======================================== */
+        .mobile-instruction {
+            display: none;
+            font-size: 20px;
+            font-weight: 600;
+            color: #666666;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        @media (hover: none) {
+            .mobile-instruction {
+                display: block;
+            }
+            
+            .card-text {
+                font-size: 20px;
+            }
+        }
+
+        /* ========================================
+           TOUCH INDICATOR
+           Visual feedback for touch devices
+           ======================================== */
+        .touch-indicator {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: radial-gradient(
+                circle,
+                hsla(var(--hue, 200), 100%, 60%, 0.8),
+                transparent
+            );
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            opacity: 0;
+            transition: opacity 0.2s ease;
+            filter: blur(5px);
+            animation: rotateHue 6s linear infinite;
+        }
+
+        .touch-indicator.active {
+            opacity: 1;
+        }
+
+        /* ========================================
+           RESPONSIVE DESIGN - TABLETS
+           ======================================== */
+        @media (max-width: 1024px) {
+            .cards-container {
+                grid-template-columns: repeat(auto-fit, minmax(280px, 320px));
+                gap: 25px;
+            }
+
+            .card {
+                height: 420px;
+            }
+
+            .card-number {
+                font-size: 110px;
+            }
+
+            .card-text {
+                font-size: 22px;
+            }
+        }
+
+ /* ========================================
+   RESPONSIVE DESIGN - MOBILE
+   ======================================== */
+@media (max-width: 600px) {
+
+    body {
+        padding: 20px 15px;
+    }
+
+    .cards-container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .card {
+        width: 100%;
+        min-height: 320px;
+        height: auto; /* Flexible height */
+    }
+
+    .card-inner {
+        padding: 30px 20px;
+    }
+
+    .card-number {
+        font-size: clamp(60px, 18vw, 90px);
+        margin-bottom: 20px;
+    }
+
+    .card-text {
+        font-size: 16px;
+        line-height: 1.5;
+    }
+}
+
+
+        /* ========================================
+           RESPONSIVE DESIGN - SMALL MOBILE
+           ======================================== */
+        @media (max-width: 480px) {
+            body {
+                padding: 20px 10px;
+            }
+
+            .card {
+                height: 380px;
+            }
+
+            .card-inner {
+                padding: 30px 20px;
+            }
+
+            .card-number {
+                font-size: 90px;
+                margin-bottom: 20px;
+            }
+
+            .card-text {
+                font-size: 18px;
+            }
+        }
+
+        /* ========================================
+           ALTERNATIVE ANIMATION SPEEDS
+           Different cards rotate colors at different speeds
+           ======================================== */
+        .card:nth-child(1)::before,
+        .card:nth-child(1)::after {
+            animation: rotateHue 8s linear infinite;
+        }
+
+        .card:nth-child(2)::before,
+        .card:nth-child(2)::after {
+            animation: rotateHue 6s linear infinite;
+            animation-delay: -2s;
+        }
+
+        .card:nth-child(3)::before,
+        .card:nth-child(3)::after {
+            animation: rotateHue 7s linear infinite;
+            animation-delay: -3s;
+        }
+
+        .card:nth-child(4)::before,
+        .card:nth-child(4)::after {
+            animation: rotateHue 5s linear infinite;
+            animation-delay: -1s;
+        }
+
+        .card:nth-child(5)::before,
+        .card:nth-child(5)::after {
+            animation: rotateHue 9s linear infinite;
+            animation-delay: -4s;
+        }
+
+        .card:nth-child(6)::before,
+        .card:nth-child(6)::after {
+            animation: rotateHue 6.5s linear infinite;
+            animation-delay: -2.5s;
+        }
+    </style>
+</head>
+<body>
+    <!-- Touch Indicator for Mobile -->
+    <div class="touch-indicator" id="touchIndicator"></div>
+
+    <!-- Cards Container -->
+    <div class="cards-container">
+        
+        <!-- Card 01 -->
+        <div class="card">
+            <div class="card-inner">
+                <div class="card-number">01</div>
+                <div class="card-text">Move your cursor or tap to see the effect.</div>
+            </div>
+        </div>
+
+        <!-- Card 02 -->
+        <div class="card">
+            <div class="card-inner">
+                <div class="card-number">02</div>
+                <div class="card-text">Colors change continuously through rainbow spectrum.</div>
+            </div>
+        </div>
+
+        <!-- Card 03 -->
+        <div class="card">
+            <div class="card-inner">
+                <div class="card-number">03</div>
+                <div class="card-text">Works perfectly on mobile and desktop devices.</div>
+            </div>
+        </div>
+
+        <!-- Card 04 -->
+        <div class="card">
+            <div class="card-inner">
+                <div class="card-number">04</div>
+                <div class="card-text">Touch and drag to create stunning glow effects.</div>
+            </div>
+        </div>
+
+        <!-- Card 05 -->
+        <div class="card">
+            <div class="card-inner">
+                <div class="card-number">05</div>
+                <div class="card-text">Each card has unique color animation timing.</div>
+            </div>
+        </div>
+
+        <!-- Card 06 -->
+        <div class="card">
+            <div class="card-inner">
+                <div class="card-number">06</div>
+                <div class="card-text">Fully responsive design for all screen sizes.</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Mobile Instruction -->
+    <div class="mobile-instruction">
+        
+    </div>
+
+    <!-- ========================================
+         JAVASCRIPT FOR CURSOR AND TOUCH TRACKING
+         Supports both mouse and touch events
+         ======================================== -->
+    <script>
+        // Get all cards and touch indicator
+        const cards = document.querySelectorAll('.card');
+        const touchIndicator = document.getElementById('touchIndicator');
+        let activeCard = null;
+
+        // ========================================
+        // DESKTOP: Mouse Event Handlers
+        // ========================================
+        cards.forEach(card => {
+            // Mouse move tracking
+            card.addEventListener('mousemove', (e) => {
+                updateCardGlow(card, e.clientX, e.clientY);
+            });
+
+            // Mouse enter
+            card.addEventListener('mouseenter', () => {
+                card.classList.add('active');
+            });
+
+            // Mouse leave - reset to center
+            card.addEventListener('mouseleave', () => {
+                card.classList.remove('active');
+                card.style.setProperty('--mouse-x', '50%');
+                card.style.setProperty('--mouse-y', '50%');
+            });
+        });
+
+        // ========================================
+        // MOBILE: Touch Event Handlers
+        // ========================================
+        cards.forEach(card => {
+            // Touch start
+            card.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                activeCard = card;
+                card.classList.add('active');
+                
+                const touch = e.touches[0];
+                updateCardGlow(card, touch.clientX, touch.clientY);
+                updateTouchIndicator(touch.clientX, touch.clientY, true);
+            }, { passive: false });
+
+            // Touch move
+            card.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                if (activeCard === card) {
+                    const touch = e.touches[0];
+                    updateCardGlow(card, touch.clientX, touch.clientY);
+                    updateTouchIndicator(touch.clientX, touch.clientY, true);
+                }
+            }, { passive: false });
+
+            // Touch end
+            card.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                card.classList.remove('active');
+                activeCard = null;
+                updateTouchIndicator(0, 0, false);
+                
+                // Reset to center after a delay
+                setTimeout(() => {
+                    card.style.setProperty('--mouse-x', '50%');
+                    card.style.setProperty('--mouse-y', '50%');
+                }, 300);
+            }, { passive: false });
+
+            // Touch cancel
+            card.addEventListener('touchcancel', () => {
+                card.classList.remove('active');
+                activeCard = null;
+                updateTouchIndicator(0, 0, false);
+            });
+        });
+
+        // ========================================
+        // HELPER FUNCTION: Update Card Glow Position
+        // ========================================
+        function updateCardGlow(card, clientX, clientY) {
+            const rect = card.getBoundingClientRect();
+            
+            // Calculate position relative to card
+            const x = clientX - rect.left;
+            const y = clientY - rect.top;
+            
+            // Convert to percentage
+            const xPercent = (x / rect.width) * 100;
+            const yPercent = (y / rect.height) * 100;
+            
+            // Update CSS variables
+            card.style.setProperty('--mouse-x', `${xPercent}%`);
+            card.style.setProperty('--mouse-y', `${yPercent}%`);
+        }
+
+        // ========================================
+        // HELPER FUNCTION: Update Touch Indicator
+        // ========================================
+        function updateTouchIndicator(x, y, show) {
+            if (show) {
+                touchIndicator.style.left = `${x}px`;
+                touchIndicator.style.top = `${y}px`;
+                touchIndicator.classList.add('active');
+            } else {
+                touchIndicator.classList.remove('active');
+            }
+        }
+
+        // ========================================
+        // GLOBAL TOUCH MOVE HANDLER
+        // Allows dragging glow effect across multiple cards
+        // ========================================
+        document.addEventListener('touchmove', (e) => {
+            const touch = e.touches[0];
+            const element = document.elementFromPoint(touch.clientX, touch.clientY);
+            const card = element?.closest('.card');
+            
+            if (card && card !== activeCard) {
+                // Remove active state from previous card
+                if (activeCard) {
+                    activeCard.classList.remove('active');
+                }
+                
+                // Activate new card
+                activeCard = card;
+                card.classList.add('active');
+            }
+            
+            if (card) {
+                updateCardGlow(card, touch.clientX, touch.clientY);
+                updateTouchIndicator(touch.clientX, touch.clientY, true);
+            }
+        }, { passive: false });
+
+        // ========================================
+        // PREVENT CONTEXT MENU ON LONG PRESS (Mobile)
+        // ========================================
+        cards.forEach(card => {
+            card.addEventListener('contextmenu', (e) => {
+                e.preventDefault();
+            });
+        });
+
+        // ========================================
+        // PREVENT SCROLL BOUNCE ON iOS
+        // ========================================
+        document.body.addEventListener('touchmove', (e) => {
+            if (activeCard) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+    </script>
+</body>
+</html>
